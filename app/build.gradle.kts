@@ -99,7 +99,10 @@ android {
             manifestPlaceholders["appLabel"] = "Koda Debug"
         }
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // Without the author's keystore (a fork building its own APK),
+            // sign with the local debug key so the release build still installs.
+            signingConfig = if (file("${project.rootDir}/keystore/ivormusic.jks").exists())
+                signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

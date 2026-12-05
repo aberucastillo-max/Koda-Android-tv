@@ -203,6 +203,7 @@ fun IvorMusicTheme(
         if (darkTheme && amoledDark) scheme else scheme.withTintedPages(darkTheme)
     }
     val colorScheme = rememberFadedColorScheme(targetScheme, fadeKey = artworkSeed)
+    val isTv = remember(context) { context.isTelevision() }
     
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -244,6 +245,10 @@ fun IvorMusicTheme(
             LocalAppColorScheme provides colorScheme,
             LocalAlbumTheming provides AlbumTheming(artworkWholeApp, paletteStyle, darkTheme && amoledDark),
             androidx.compose.material3.LocalContentColor provides colorScheme.onBackground,
+            // On a TV the remote moves focus, and Material's default focus tint
+            // (10%) cannot be seen from the couch. Make the focused item obvious.
+            androidx.compose.material3.LocalRippleConfiguration provides
+                if (isTv) TvRippleConfiguration else androidx.compose.material3.LocalRippleConfiguration.current,
         ) {
             ScaledDensity(uiScale, content)
         }
@@ -403,3 +408,21 @@ private fun ScaledDensity(scale: Float, content: @Composable () -> Unit) {
         content = content
     )
 }
+
+
+/** Android TV / Google TV: driven by a remote, so focus has to be visible. */
+fun android.content.Context.isTelevision(): Boolean {
+    val uiMode = getSystemService(android.app.UiModeManager::class.java)?.currentModeType
+    return uiMode == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION ||
+        packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+}
+
+/** Ripple alphas for TV: a strong focused state, the rest close to Material's defaults. */
+private val TvRippleConfiguration = androidx.compose.material3.RippleConfiguration(
+    rippleAlpha = androidx.compose.material.ripple.RippleAlpha(
+        draggedAlpha = 0.16f,
+        focusedAlpha = 0.38f,
+        hoveredAlpha = 0.08f,
+        pressedAlpha = 0.16f,
+    ),
+)
