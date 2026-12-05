@@ -1,0 +1,7 @@
+{
+  "name": "koda-alexa",
+  "private": true,
+  "type": "module",
+  "main": "src/index.mjs",
+  "description": "Alexa skill endpoint and audio proxy for Koda, deployed as a Neon Function"
+}
