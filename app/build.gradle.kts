@@ -31,8 +31,10 @@ android {
         // platform did not gain until API 33.
         minSdk = 26
         targetSdk = 36
-        versionCode = 32
-        versionName = "5.4"
+        // The TV build's releases are numbered by CI (TV_VERSION_CODE /
+        // TV_VERSION_NAME), so each one installs over the last.
+        versionCode = System.getenv("TV_VERSION_CODE")?.toIntOrNull() ?: 32
+        versionName = System.getenv("TV_VERSION_NAME") ?: "5.4"
         manifestPlaceholders["appLabel"] = "@string/app_name"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -171,7 +173,7 @@ kotlin {
 
 // Build info available via BuildConfig
 android.defaultConfig.apply {
-    buildConfigField("String", "GITHUB_REPO", "\"ivorisnoob/Koda\"")
+    buildConfigField("String", "GITHUB_REPO", "\"aberucastillo-max/Koda-Android-tv\"")
     buildConfigField("String", "GITHUB_USERNAME", "\"ivorisnoob\"")
 }
 

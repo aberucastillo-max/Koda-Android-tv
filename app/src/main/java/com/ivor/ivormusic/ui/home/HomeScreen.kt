@@ -806,8 +806,9 @@ fun HomeScreen(
                 closePrompt()
                 // The same hand-off the update screen makes. When nothing can
                 // take the link, that screen is where the reason is explained.
-                val url = UpdateRepository.findBestApk(update.apkAssets)?.downloadUrl ?: update.htmlUrl
-                if (!updateContext.openExternal(url)) onNavigateToUpdate()
+                // Downloaded and installed in place on the update screen,
+                // which shows the progress and the install permission step.
+                onNavigateToUpdate()
             },
             onDetails = {
                 closePrompt()

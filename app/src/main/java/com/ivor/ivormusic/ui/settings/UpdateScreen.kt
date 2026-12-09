@@ -65,6 +65,8 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -439,6 +441,10 @@ private fun AvailableUpdateContent(result: UpdateResult.UpdateAvailable) {
     // anything - and, when no app could take the intent, the failure was
     // swallowed and the button looked dead.
     var handoff by remember(result.htmlUrl) { mutableStateOf<DownloadHandoff?>(null) }
+    // This build downloads and installs the APK itself, over the installed
+    // app: a TV often has no browser to take the link.
+    val installScope = androidx.compose.runtime.rememberCoroutineScope()
+    val installState by com.ivor.ivormusic.data.ApkInstaller.state.collectAsState()
     fun handOff(url: String, label: String) {
         handoff = if (context.openExternal(url)) {
             DownloadHandoff.Started(label)
@@ -466,7 +472,9 @@ private fun AvailableUpdateContent(result: UpdateResult.UpdateAvailable) {
             Button(
                 onClick = {
                     if (bestApk != null) {
-                        handOff(bestApk.downloadUrl, bestApk.name)
+                        installScope.launch {
+                            com.ivor.ivormusic.data.ApkInstaller.downloadAndInstall(context, bestApk.downloadUrl)
+                        }
                     } else {
                         handOff(result.htmlUrl, result.latestVersion)
                     }
@@ -481,12 +489,32 @@ private fun AvailableUpdateContent(result: UpdateResult.UpdateAvailable) {
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = if (bestApk != null) {
-                        stringResource(R.string.us_download_for, UpdateRepository.getDeviceAbi())
+                        when (val s = installState) {
+                            is com.ivor.ivormusic.data.ApkInstaller.State.Downloading ->
+                                s.fraction?.let { "Descargando… ${(it * 100).toInt()}%" } ?: "Descargando…"
+                            com.ivor.ivormusic.data.ApkInstaller.State.Installing -> "Instalar de nuevo"
+                            com.ivor.ivormusic.data.ApkInstaller.State.NeedsPermission ->
+                                "Permitir y actualizar"
+                            else -> "Descargar e instalar"
+                        }
                     } else {
                         stringResource(R.string.us_view_release_short)
                     },
                     fontWeight = FontWeight.Bold,
                 )
+            }
+            when (val s = installState) {
+                com.ivor.ivormusic.data.ApkInstaller.State.NeedsPermission -> Text(
+                    "Activa \"Permitir de esta fuente\" para Koda y vuelve a pulsar el botón.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                is com.ivor.ivormusic.data.ApkInstaller.State.Failed -> Text(
+                    "No se pudo actualizar: ${s.message}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                else -> Unit
             }
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(
