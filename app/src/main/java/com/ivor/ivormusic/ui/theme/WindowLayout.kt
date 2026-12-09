@@ -132,11 +132,21 @@ fun safeHorizontalInsets(): WindowInsets {
 object AppOrientation {
     private const val LARGE_SCREEN_SMALLEST_WIDTH_DP = 600
 
+    /**
+     * Whether the device decides the orientation rather than the "Rotate with
+     * device" setting. A television counts: its panel is 960x540dp, under the
+     * tablet line, and an upright request there draws the app as a phone-shaped
+     * column in the middle of the screen.
+     */
     fun isLargeScreen(context: Context): Boolean =
-        context.resources.configuration.smallestScreenWidthDp >= LARGE_SCREEN_SMALLEST_WIDTH_DP
+        context.resources.configuration.smallestScreenWidthDp >= LARGE_SCREEN_SMALLEST_WIDTH_DP ||
+            context.isTelevision()
 
     fun policy(context: Context): Int =
-        if (isLargeScreen(context) || ThemePreferences.isRotateWithDevice(context)) {
+        if (context.isTelevision()) {
+            // A television does not rotate; landscape is the only way round it has.
+            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        } else if (isLargeScreen(context) || ThemePreferences.isRotateWithDevice(context)) {
             ActivityInfo.SCREEN_ORIENTATION_USER
         } else {
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT

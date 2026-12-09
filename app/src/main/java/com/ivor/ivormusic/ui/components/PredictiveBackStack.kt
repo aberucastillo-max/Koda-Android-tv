@@ -189,6 +189,9 @@ fun PredictiveBackStack(
                         Modifier
                     }
                 )
+                // On a remote, opening a child puts the highlight on it
+                // rather than leaving it on a row now hidden underneath.
+                .focusLayer(childOpen)
         ) {
             foreground(committed)
         }
@@ -206,9 +209,10 @@ fun PredictiveBackStack(
  */
 internal fun Modifier.coveredBy(covered: Boolean): Modifier =
     if (!covered) {
-        this
+        this.focusBlockedWhen(false)
     } else {
         this
+            .focusBlockedWhen(true)
             .clearAndSetSemantics { }
             .pointerInput(Unit) {
                 awaitPointerEventScope {

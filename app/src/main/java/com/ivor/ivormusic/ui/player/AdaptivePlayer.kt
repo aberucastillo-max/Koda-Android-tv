@@ -150,8 +150,12 @@ internal val COMPANION_MIN_WIDTH = 320.dp
  * phone's proportions, so the column is as wide as a phone would be at this
  * height (0.56, roughly 9:16), clamped to what a style has ever been drawn at.
  */
-internal fun playerFrameFor(layout: WindowLayout): PlayerFrame {
+internal fun playerFrameFor(layout: WindowLayout, television: Boolean = false): PlayerFrame {
     if (layout.isShort && layout.isLandscape) return PlayerFrame(PlayerFrameKind.LANDSCAPE)
+    // A television is watched from across the room: a phone-sized column in
+    // the middle of it is too small to read, while artwork beside large
+    // controls fills the screen the way a TV music app does.
+    if (television && layout.isLandscape) return PlayerFrame(PlayerFrameKind.LANDSCAPE)
     if (layout.width >= WindowLayout.MEDIUM_WIDTH) {
         val stage = (layout.height * 0.56f).coerceIn(360.dp, 600.dp)
         if (layout.width - stage >= COMPANION_MIN_WIDTH) {

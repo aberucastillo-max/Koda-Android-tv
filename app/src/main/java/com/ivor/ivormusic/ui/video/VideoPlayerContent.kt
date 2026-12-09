@@ -5,6 +5,7 @@ import com.ivor.ivormusic.R
 
 import android.app.Activity
 import android.content.pm.ActivityInfo
+import com.ivor.ivormusic.ui.theme.isTelevision
 import android.os.Build
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedContent
@@ -546,7 +547,11 @@ fun VideoPlayerContent(
             // holds it there rather than rotating into a letterboxed strip.
             // Everything else gets sensor landscape, both directions, like
             // YouTube.
-            activity?.requestedOrientation = if (fullscreenIsPortrait) {
+            // A television stays landscape: an upright request there shrinks
+            // the whole app into a column rather than turning anything.
+            activity?.requestedOrientation = if (activity.isTelevision()) {
+                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            } else if (fullscreenIsPortrait) {
                 ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             } else {
                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE

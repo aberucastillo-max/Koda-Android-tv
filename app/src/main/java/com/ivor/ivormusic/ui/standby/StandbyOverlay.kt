@@ -435,7 +435,7 @@ private fun StandbyWindowEffect() {
         view.keepScreenOn = true
         controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller?.hide(WindowInsetsCompat.Type.systemBars())
-        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER
+        activity?.let { if (!AppOrientation.isLargeScreen(it)) it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER }
         onDispose {
             view.keepScreenOn = false
             controller?.show(WindowInsetsCompat.Type.systemBars())

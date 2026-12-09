@@ -1,5 +1,6 @@
 package com.ivor.ivormusic
 
+import com.ivor.ivormusic.ui.theme.isTelevision
 import com.ivor.ivormusic.ui.components.hiddenFraction
 import com.ivor.ivormusic.ui.components.DismissibleSnackbarHost
 import android.content.Intent
@@ -298,7 +299,10 @@ class MainActivity : ComponentActivity() {
             val hapticsLevel by themeViewModel.hapticsLevel.collectAsState()
             val uploadNotificationsEnabled by themeViewModel.uploadNotificationsEnabled.collectAsState()
             
-            val isSystemDark = isSystemInDarkTheme()
+            // A television is watched in a dim room and its launcher is dark,
+            // so "System" there means dark whatever the TV reports.
+            val isTelevision = remember { this@MainActivity.isTelevision() }
+            val isSystemDark = isSystemInDarkTheme() || isTelevision
             val isDarkTheme = remember(themeMode, isSystemDark) {
                 when (themeMode) {
                     ThemeMode.SYSTEM -> isSystemDark

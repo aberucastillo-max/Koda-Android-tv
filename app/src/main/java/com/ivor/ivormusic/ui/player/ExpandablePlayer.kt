@@ -1,5 +1,6 @@
 package com.ivor.ivormusic.ui.player
 
+import com.ivor.ivormusic.ui.theme.isTelevision
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
@@ -228,7 +229,9 @@ fun ExpandablePlayer(
     // What the expanded player does with a window that is not a phone held
     // upright: the style as ever, the style beside a companion panel, or one
     // shared landscape layout. See AdaptivePlayer.kt.
-    val playerFrame = playerFrameFor(com.ivor.ivormusic.ui.theme.currentWindowLayout())
+    val frameContext = androidx.compose.ui.platform.LocalContext.current
+    val isTelevision = remember(frameContext) { frameContext.isTelevision() }
+    val playerFrame = playerFrameFor(com.ivor.ivormusic.ui.theme.currentWindowLayout(), isTelevision)
     val density = LocalDensity.current
     val bottomWindowInsets = WindowInsets.navigationBars
     val bottomInset = with(density) { bottomWindowInsets.getBottom(this).toDp() }
@@ -734,6 +737,10 @@ fun ExpandablePlayer(
                             // of its own put two different speeds on one
                             // object and read as a slip.
                             .graphicsLayer { alpha = fullAlpha }
+                            // On a remote the open player owns the arrows:
+                            // the page under it is still composed, and
+                            // focus wandering there was lost from view.
+                            .then(com.ivor.ivormusic.ui.components.playerFocusLayer(isExpanded))
                     ) {
                         // The live player blurs beneath the style wheel.
                         val wheelBlur by animateDpAsState(

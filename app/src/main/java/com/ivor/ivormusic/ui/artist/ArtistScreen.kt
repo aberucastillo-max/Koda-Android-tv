@@ -278,7 +278,7 @@ private const val HERO_MAX_WINDOW_FRACTION = 0.6f
 private val ARTIST_GUTTER = 20.dp
 
 /** From this pane width Popular and About sit side by side. */
-private val ARTIST_WIDE_MIN_WIDTH = 900.dp
+private val ARTIST_WIDE_MIN_WIDTH = 840.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
